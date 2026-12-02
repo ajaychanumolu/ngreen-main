@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment variables
+.env
+server/.env
+client/.env
+*.env.local
+
+# Build outputs
+client/dist/
+dist/
+
+# Uploaded files (keep sample PDF)
+server/uploads/*
+!server/uploads/sample-cpcb-epr-proof.pdf
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
