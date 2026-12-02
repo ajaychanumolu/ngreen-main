@@ -13,9 +13,21 @@ import creditRoutes from './routes/credits.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, '');
+      if (allowedOrigins.includes(cleanOrigin) || cleanOrigin.endsWith('.vercel.app')) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -47,9 +59,7 @@ app.use((err, _req, res, _next) => {
 
 connectDB()
   .then(async ({ inMemory }) => {
-    if (inMemory) {
-      await seedDatabase({ force: true });
-    }
+    await seedDatabase({ force: inMemory });
     app.listen(PORT, () => {
       console.log(`[Server] N Green API listening on http://localhost:${PORT}`);
 
