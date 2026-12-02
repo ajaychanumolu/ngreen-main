@@ -26,6 +26,14 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'N Green Industrial Ecology OS API' });
 });
 
+app.get('/api/ping', (_req, res) => {
+  res.status(200).json({
+    status: 'alive',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/tenders', tenderRoutes);
@@ -44,6 +52,19 @@ connectDB()
     }
     app.listen(PORT, () => {
       console.log(`[Server] N Green API listening on http://localhost:${PORT}`);
+
+      const keepAliveUrl = process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL;
+      if (keepAliveUrl) {
+        const pingTarget = `${keepAliveUrl.replace(/\/$/, '')}/api/ping`;
+        setInterval(async () => {
+          try {
+            const res = await fetch(pingTarget);
+            console.log(`[KeepAlive] Pinged ${pingTarget} -> ${res.status}`);
+          } catch (err) {
+            console.warn(`[KeepAlive] Ping failed: ${err.message}`);
+          }
+        }, 14 * 60 * 1000);
+      }
     });
   })
   .catch((err) => {

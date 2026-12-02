@@ -46,7 +46,10 @@ For a fast, reliable, low-cost (free-tier friendly) MVP launch that you can shar
    - **Start Command:** `npm start`
 3. Add the 4 environment variables (`MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `PORT=5000`).
 4. Deploy and copy your live backend URL (e.g., `https://ngreen-api.onrender.com`).
-5. **Seed the Atlas database once** from Render's Shell tab (or locally with `MONGODB_URI` set in `server/.env`):
+5. **Keep Render Alive (No Cold-Start Sleep):**
+   - The backend exposes a lightweight `GET /api/ping` endpoint (and auto-pings `RENDER_EXTERNAL_URL` / `KEEP_ALIVE_URL` every 14 minutes).
+   - For guaranteed 24/7 uptime on Render's free tier, add a free monitor on [cron-job.org](https://cron-job.org) or [uptimerobot.com](https://uptimerobot.com) to hit `https://ngreen-api.onrender.com/api/ping` every **10 minutes**.
+6. **Seed the Atlas database once** from Render's Shell tab (or locally with `MONGODB_URI` set in `server/.env`):
    ```bash
    npm run seed
    ```
